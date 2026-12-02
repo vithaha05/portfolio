@@ -1,3 +1,6 @@
+import type { ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
+
 export type ProjectCategory = "Non-Academic" | "Academic";
 
 export interface Project {
@@ -113,13 +116,7 @@ export interface TimelineCommit {
   link?: string;
 }
 
-export type WindowId =
-  | "dashboard"
-  | "timeline"
-  | "jarvis"
-  | "projects"
-  | "about"
-  | "contact";
+export type WindowId = string;
 
 export interface WindowPosition {
   x: number;
@@ -142,11 +139,18 @@ export interface WindowState {
   size: WindowSize;
 }
 
+export interface AppComponentProps {
+  app: AppDefinition;
+}
+
 export interface AppDefinition {
   id: WindowId;
   title: string;
   shortTitle: string;
   description: string;
+  icon: LucideIcon;
+  iconBg: string;
   defaultSize: WindowSize;
-  defaultPosition: WindowPosition;
+  minSize?: WindowSize;
+  component: ComponentType<AppComponentProps>;
 }

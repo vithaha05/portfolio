@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { CustomCursor } from "@/components/CustomCursor";
 import { profile } from "@/data/profile";
 import { fontVariables } from "@/lib/fonts";
 
@@ -47,8 +45,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${fontVariables} antialiased`}>
-        <ScrollProgress />
-        <CustomCursor />
         {children}
       </body>
     </html>

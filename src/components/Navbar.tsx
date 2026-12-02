@@ -1,8 +1,12 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Monitor, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
+
+interface NavbarProps {
+  onSwitchToOS?: () => void;
+}
 
 const links = [
   { href: "#home", label: "Home" },
@@ -13,7 +17,7 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
-export function Navbar() {
+export function Navbar({ onSwitchToOS }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
@@ -81,6 +85,16 @@ export function Navbar() {
               </a>
             );
           })}
+          {onSwitchToOS && (
+            <button
+              type="button"
+              onClick={onSwitchToOS}
+              className="inline-flex items-center gap-1.5 border border-accent/40 bg-surface px-3 py-1.5 font-code text-xs font-semibold text-accent transition hover:border-accent hover:bg-surface2"
+            >
+              <Monitor size={14} />
+              Vithaha.OS
+            </button>
+          )}
         </div>
 
         <button
@@ -107,6 +121,19 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+            {onSwitchToOS && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onSwitchToOS();
+                }}
+                className="flex items-center justify-center gap-2 border border-accent bg-accent/15 px-4 py-3 font-code text-sm font-semibold text-accent transition hover:bg-accent/25"
+              >
+                <Monitor size={15} />
+                Switch to Vithaha.OS
+              </button>
+            )}
           </div>
         </div>
       ) : null}

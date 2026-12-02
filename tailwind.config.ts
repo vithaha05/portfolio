@@ -19,6 +19,17 @@ const config: Config = {
         text: "#F5F0E8",
         muted: "#9A8F7E",
         border: "rgba(245, 158, 11, 0.12)",
+        xp: {
+          surface: "var(--xp-window-bg)",
+          border: "var(--xp-window-border)",
+          taskbar: "var(--xp-taskbar-start)",
+          tray: "var(--xp-tray-bg)",
+          start: "var(--xp-start-start)",
+          menuRight: "var(--xp-start-right-bg)",
+        },
+      },
+      fontFamily: {
+        xp: ["var(--xp-font-ui)"],
       },
       keyframes: {
         pulse: {

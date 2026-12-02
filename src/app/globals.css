@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  /* Classic View warm-amber tokens */
   --bg: #0f0e0c;
   --bg2: #161410;
   --surface: #1e1b16;
@@ -13,6 +14,40 @@
   --text: #F5F0E8;
   --muted: #9A8F7E;
   --border: rgba(245, 158, 11, 0.12);
+
+  /* Vithaha.OS XP Luna theme tokens */
+  --xp-font-ui: "Tahoma", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  --xp-titlebar-start: #0a246a;
+  --xp-titlebar-mid: #1f65d6;
+  --xp-titlebar-end: #0054e3;
+  --xp-titlebar-inactive-start: #7a96df;
+  --xp-titlebar-inactive-end: #9db6eb;
+  --xp-window-bg: #ece9d8;
+  --xp-window-border: #0054e3;
+  --xp-window-border-inactive: #7a96df;
+  --xp-bevel-light: #ffffff;
+  --xp-bevel-dark: #aca899;
+  --xp-taskbar-start: #245edb;
+  --xp-taskbar-mid: #3f8cf3;
+  --xp-taskbar-end: #1941a5;
+  --xp-taskbar-btn: #3b7ef0;
+  --xp-taskbar-btn-hover: #5395ff;
+  --xp-taskbar-btn-active: #1a4bb8;
+  --xp-start-start: #3c9b38;
+  --xp-start-mid: #4eb849;
+  --xp-start-end: #2b7b27;
+  --xp-tray-bg: #1290e8;
+  --xp-tray-border: #0b5aa8;
+  --xp-start-right-bg: #d3e5fa;
+  --xp-start-right-border: #95bdee;
+  --xp-close-start: #e8725a;
+  --xp-close-end: #c42b1c;
+  --xp-bliss-sky-top: #1d64c8;
+  --xp-bliss-sky-mid: #5aa3eb;
+  --xp-bliss-sky-horizon: #c9e6fa;
+  --xp-bliss-hill-far: #62ab33;
+  --xp-bliss-hill-near: #3f8c1d;
+  --xp-bliss-hill-shadow: #296312;
 }
 
 * {
@@ -21,7 +56,6 @@
 
 html {
   background: var(--bg);
-  cursor: none;
 }
 
 body {
@@ -31,11 +65,105 @@ body {
   font-family: var(--font-lora), Georgia, serif;
 }
 
-a,
-button {
+.classic-view-root {
+  cursor: none;
+}
+
+.classic-view-root a,
+.classic-view-root button {
   outline-color: #F59E0B;
   outline-offset: 4px;
   cursor: none;
+}
+
+.xp-os-root {
+  font-family: var(--xp-font-ui);
+  color: #111827;
+}
+
+.xp-titlebar-active {
+  background: linear-gradient(
+    180deg,
+    #3d8ef7 0%,
+    var(--xp-titlebar-end) 12%,
+    var(--xp-titlebar-mid) 52%,
+    var(--xp-titlebar-start) 100%
+  );
+}
+
+.xp-titlebar-inactive {
+  background: linear-gradient(
+    180deg,
+    var(--xp-titlebar-inactive-end) 0%,
+    var(--xp-titlebar-inactive-start) 100%
+  );
+}
+
+.xp-taskbar-bg {
+  background: linear-gradient(
+    180deg,
+    #3168d5 0%,
+    var(--xp-taskbar-mid) 9%,
+    var(--xp-taskbar-start) 28%,
+    var(--xp-taskbar-end) 95%,
+    #112d78 100%
+  );
+  border-top: 1px solid #5fa2ff;
+}
+
+.xp-start-btn {
+  background: linear-gradient(
+    180deg,
+    #6cd167 0%,
+    var(--xp-start-mid) 18%,
+    var(--xp-start-start) 60%,
+    var(--xp-start-end) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 1px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+.xp-start-btn:hover {
+  filter: brightness(1.06);
+}
+
+.xp-tray-bg {
+  background: linear-gradient(
+    180deg,
+    #199ff5 0%,
+    var(--xp-tray-bg) 40%,
+    #0d74c7 100%
+  );
+  border-left: 1px solid var(--xp-tray-border);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.xp-bevel {
+  box-shadow:
+    inset 1px 1px 0 var(--xp-bevel-light),
+    inset -1px -1px 0 var(--xp-bevel-dark);
+}
+
+.xp-window-shadow {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.xp-bliss-wallpaper {
+  background-color: var(--xp-bliss-sky-mid);
+  background-image:
+    radial-gradient(ellipse 55% 22% at 22% 18%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 40% 16% at 72% 14%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 35% 12% at 48% 28%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 75%),
+    linear-gradient(
+      180deg,
+      var(--xp-bliss-sky-top) 0%,
+      var(--xp-bliss-sky-mid) 36%,
+      var(--xp-bliss-sky-horizon) 62%,
+      var(--xp-bliss-hill-far) 62.5%,
+      var(--xp-bliss-hill-near) 82%,
+      var(--xp-bliss-hill-shadow) 100%
+    );
 }
 
 ::selection {
@@ -50,5 +178,8 @@ button {
   }
   .font-lora {
     font-family: var(--font-lora), Georgia, serif;
+  }
+  .font-xp {
+    font-family: var(--xp-font-ui);
   }
 }
