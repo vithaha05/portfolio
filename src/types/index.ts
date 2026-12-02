@@ -106,10 +106,19 @@ export type TimelineBranch =
   | "hackathons"
   | "internship";
 
+export interface TimelineBranchConfig {
+  id: TimelineBranch;
+  label: string;
+  color: string;
+  lane: number;
+}
+
 export interface TimelineCommit {
-  hash: string;
+  id: string;
   branch: TimelineBranch;
   date: string;
+  sortDate: string;
+  isHead?: boolean;
   title: string;
   summary: string;
   details: string[];
@@ -138,10 +147,12 @@ export interface WindowState {
   zIndex: number;
   position: WindowPosition;
   size: WindowSize;
+  initialProps?: Record<string, unknown>;
 }
 
 export interface AppComponentProps {
   app: AppDefinition;
+  initialProps?: Record<string, unknown>;
 }
 
 export interface AppDefinition {

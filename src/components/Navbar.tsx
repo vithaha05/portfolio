@@ -55,7 +55,6 @@ export function Navbar({ onSwitchToOS }: NavbarProps) {
         <a
           href="#home"
           className="group flex items-center gap-2"
-          aria-label={`${profile.fullName} home`}
         >
           <span className="grid h-10 w-10 place-items-center border border-accent/30 bg-surface font-code text-sm font-semibold text-text transition group-hover:border-accent group-hover:bg-surface2">
             {profile.monogram}
@@ -63,6 +62,7 @@ export function Navbar({ onSwitchToOS }: NavbarProps) {
           <span className="hidden font-code text-xs uppercase tracking-[0.24em] text-muted sm:inline">
             Portfolio
           </span>
+          <span className="sr-only"> — {profile.fullName} home</span>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
@@ -97,15 +97,27 @@ export function Navbar({ onSwitchToOS }: NavbarProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          className="grid h-10 w-10 place-items-center border border-accent/30 text-text transition hover:border-accent md:hidden"
-          onClick={() => setOpen((value) => !value)}
-          aria-label="Toggle navigation"
-          aria-expanded={open}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {onSwitchToOS && (
+            <button
+              type="button"
+              onClick={onSwitchToOS}
+              className="inline-flex h-10 items-center gap-1.5 border border-accent/40 bg-surface px-3 font-code text-xs font-semibold text-accent transition hover:border-accent hover:bg-surface2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <Monitor size={14} />
+              <span>Vithaha.OS</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="grid h-10 w-10 place-items-center border border-accent/30 text-text transition hover:border-accent"
+            onClick={() => setOpen((value) => !value)}
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </nav>
 
       {open ? (

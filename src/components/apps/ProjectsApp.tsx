@@ -9,13 +9,28 @@ type Filter = "All" | ProjectCategory;
 
 const FILTERS: Filter[] = ["All", "Non-Academic", "Academic"];
 
-export function ProjectsApp({ app }: AppComponentProps) {
+export function ProjectsApp({ app, initialProps }: AppComponentProps) {
   const [activeFilter, setActiveFilter] = useState<Filter>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [containerWidth, setContainerWidth] = useState(740);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Apply initialProps.projectId when launched from Jarvis or another app
+  useEffect(() => {
+    const projectId = initialProps?.projectId;
+    if (typeof projectId !== "string" || !projectId) return;
+    const match = projects.find(
+      (p) =>
+        p.id.toLowerCase() === projectId.toLowerCase() ||
+        p.title.toLowerCase() === projectId.toLowerCase()
+    );
+    if (match) {
+      setActiveFilter("All");
+      setSelectedProject(match);
+    }
+  }, [initialProps]);
 
   useEffect(() => {
     const el = containerRef.current;

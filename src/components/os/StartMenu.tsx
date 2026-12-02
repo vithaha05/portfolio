@@ -59,8 +59,6 @@ export function StartMenu() {
         >
           <div
             ref={menuRef}
-            role="menu"
-            aria-label="Start menu"
             className="overflow-hidden rounded-tr-lg border-2 border-[#0046c7] bg-white shadow-[4px_-4px_24px_rgba(0,0,0,0.45)] font-xp"
           >
           {/* User Banner */}
@@ -84,14 +82,25 @@ export function StartMenu() {
             </div>
           </div>
 
-          {/* Two Columns */}
-          <div className="grid grid-cols-1 sm:grid-cols-[1.25fr_1fr]">
+          {/* Two Columns (valid ARIA menu containing only groups & menuitems) */}
+          <div
+            role="menu"
+            aria-label="Start menu"
+            className="grid grid-cols-1 sm:grid-cols-[1.25fr_1fr]"
+          >
             {/* Left Column: Apps */}
-            <div className="border-b border-[#d4d0c8] bg-white p-2 sm:border-b-0 sm:border-r sm:border-[#95bdee]">
-              <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#6b7280]">
+            <div
+              role="group"
+              aria-label="Programs"
+              className="border-b border-[#d4d0c8] bg-white p-2 sm:border-b-0 sm:border-r sm:border-[#95bdee]"
+            >
+              <p
+                aria-hidden="true"
+                className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#4b5563]"
+              >
                 Programs
               </p>
-              <div className="space-y-0.5">
+              <div role="none" className="space-y-0.5">
                 {apps.map((app) => {
                   const Icon = app.icon;
                   return (
@@ -123,9 +132,16 @@ export function StartMenu() {
             </div>
 
             {/* Right Column: Links & Classic View */}
-            <div className="flex flex-col justify-between bg-[var(--xp-start-right-bg)] p-2">
-              <div className="space-y-1">
-                <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+            <div
+              role="group"
+              aria-label="Connect and Places"
+              className="flex flex-col justify-between bg-[var(--xp-start-right-bg)] p-2"
+            >
+              <div role="none" className="space-y-1">
+                <p
+                  aria-hidden="true"
+                  className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]"
+                >
                   Connect & Places
                 </p>
 
@@ -169,7 +185,10 @@ export function StartMenu() {
                 </a>
               </div>
 
-              <div className="mt-3 border-t border-[var(--xp-start-right-border)] pt-2">
+              <div
+                role="none"
+                className="mt-3 border-t border-[var(--xp-start-right-border)] pt-2"
+              >
                 <button
                   type="button"
                   role="menuitem"

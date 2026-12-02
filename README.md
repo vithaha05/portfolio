@@ -1,184 +1,82 @@
-# Vithahaselvi Haribalajhee | ML & AI Developer Portfolio
+# Vithaha.OS — Vithahaselvi Haribalajhee Portfolio
 
-A dark, minimal, technical personal portfolio website showcasing ML/AI projects, skills, education, and activities. Built with modern web technologies for optimal performance and user experience.
+An interactive Windows XP-inspired desktop portfolio (**Vithaha.OS**) built with Next.js 14, TypeScript, Tailwind CSS, and Framer Motion — paired with a toggleable **Classic View** scroll layout (and default mobile view).
 
-## 🎨 Design
+## Screenshots
 
-**Theme**: Dark terminal aesthetic with technical minimalism
+> Add production screenshots here (e.g. captured via Playwright in `tests/e2e/screenshots/`):
+>
+> - **Desktop Shell & Bento Dashboard**: `tests/e2e/screenshots/app-dashboard.png`
+> - **Git History Timeline**: `tests/e2e/screenshots/app-timeline.png`
+> - **J.A.R.V.I.S. Portfolio HUD**: `tests/e2e/screenshots/app-jarvis.png`
+> - **Projects Explorer**: `tests/e2e/screenshots/app-projects.png`
+> - **Mobile View**: `tests/e2e/screenshots/03-mobile.png`
 
-**Colors**:
-- Background: `#0a0a0f`
-- Surface: `#111118`
-- Primary Accent: `#7C6FF7` (Purple)
-- Secondary Accent: `#2DD4A0` (Teal)
-- Text Primary: `#F0EFF8`
-- Text Muted: `#888899`
+## Features & Architecture
 
-**Fonts**:
-- Body: Space Grotesk
-- Code/Labels: Fira Code (monospace)
+- **XP Desktop Shell (`src/components/os/`)**:
+  - Draggable, corner-resizable windows using `translate3d` transforms (zero layout thrash during drag) and `z-index` focus stacking (`DesktopContext`).
+  - Two-column XP Start Menu, Taskbar with open-window tabs and live clock, and a Bliss-style CSS gradient wallpaper.
+  - HUD bootloader (`BootScreen`) shown once per browser session (`sessionStorage`) with a Skip button and automatic bypass under `prefers-reduced-motion` or `?boot=off`.
+  - **Classic View** toggle in both the Taskbar and Start Menu (`localStorage` persisted), plus a `Vithaha.OS` switch button in `Navbar`.
+- **Built-In Applications (`src/components/apps/`)** *(lazy-loaded via `next/dynamic`)*:
+  - **Bento Dashboard (`BentoDashboardApp`)**: Responsive `ResizeObserver`-driven bento grid with profile, InsightsBricks AI internship, metrics, `Now`, skills preview, featured projects, and quick-launch tiles.
+  - **Git Timeline (`GitTimelineApp`)**: Animated SVG git-graph with branch lanes (`internship`, `projects`, `hackathons`, `education`), filter chips, `git show` diff view, and narrow-window reflow.
+  - **J.A.R.V.I.S. HUD (`JarvisHudApp`)**: Sci-fi SVG reticle HUD with skill-matrix gauges, typing animation, command history (`ArrowUp`/`ArrowDown`), quick-command chips, OS window actions, and pluggable `JarvisHandler` (`src/lib/jarvisEngine.ts`).
+  - **Projects Explorer (`ProjectsApp`)**: Category sidebar (`All`, `Non-Academic`, `Academic`) with counts, keyboard navigation, and Problem/Solution/Stack/GitHub inspector.
+  - **System Properties (`SkillsAndBioApp`)**: Tabbed General, Experience, Skills, and Activities viewer.
+  - **Contact (`ContactApp`)**: Direct email (with copy-to-clipboard), phone, LinkedIn, and GitHub links.
+- **SEO & Accessibility**:
+  - Self-hosted `.woff2` fonts via `next/font/local` (`src/lib/fonts.ts`) — zero external font requests.
+  - Generated Open Graph image (`src/app/opengraph-image.tsx`), `robots.ts`, `sitemap.ts`, canonical URL, JSON-LD `Person` schema, and semantic `<noscript>` SSR fallback.
+  - Verified with `@axe-core/playwright` and Lighthouse.
 
-## ⚡ Tech Stack
+## Tech Stack
 
-- **Framework**: Next.js 14 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
-- **Fonts**: Google Fonts via `next/font` (Space Grotesk, Fira Code)
+- **Framework**: Next.js 14 (App Router), React 18, TypeScript 5
+- **Styling**: Tailwind CSS 3 + XP Luna CSS variables (`src/app/globals.css`)
+- **Animations & Icons**: Framer Motion 12, Lucide React
+- **Testing**: Playwright + `@axe-core/playwright`
 
-## 🚀 Getting Started
+## Data-Driven Customization
 
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
+All portfolio content lives in `src/data/` so you can update content without editing UI components:
 
-### Installation
+### Update Profile, CGPA, Stats & Availability
+Edit `src/data/profile.ts`:
+- `PLACEHOLDER_CGPA` and `PLACEHOLDER_STATS` at the top of the file update all views at once.
+- `AVAILABILITY_STATUS` controls the status badge across the OS shell, Start menu, dashboard, and Classic View.
 
-```bash
-# Clone or navigate to the project
-cd "New project"
+### Add a Project
+Append a new `Project` object to `projects` in `src/data/projects.ts` (set `featured: true` to highlight it on the Bento Dashboard).
 
-# Install dependencies
-npm install
-```
+### Add a Timeline Commit
+Append a `TimelineCommit` entry to `timelineCommits` in `src/data/timeline.ts` with `id`, `branch` (`"education" | "projects" | "hackathons" | "internship"`), `sortDate` (`YYYY-MM-DD`), `title`, `summary`, and `details`. Short hashes and newest-first sorting are computed automatically.
 
-### Development
+### Add a New OS App
+1. Create your app component under `src/components/apps/MyNewApp.tsx`.
+2. Add one lazy-loaded `dynamic(...)` entry to `apps` in `src/data/apps.ts` (`id`, `title`, `shortTitle`, `description`, `icon`, `iconBg`, `defaultSize`, `component`). The desktop shortcut, Start Menu item, and window manager wire it automatically.
 
-Run the development server:
+### Configure Site URL & Mobile Default View
+Edit `siteConfig` in `src/data/site.ts`:
+- `url`: Canonical domain used for metadata, Open Graph, `robots.txt`, `sitemap.xml`, and JSON-LD.
+- `defaultViewDesktop` / `defaultViewMobile`: Controls initial view (`"os"` or `"classic"`) when no `localStorage` preference is saved.
 
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser. The site will hot-reload on code changes.
-
-### Build & Deploy
-
-Build for production:
-
-```bash
-npm run build
-```
-
-Start production server:
-
-```bash
-npm run start
-```
-
-### Other Scripts
+## Scripts
 
 ```bash
-npm run dev      # Development server
-npm run build    # Production build
-npm run start    # Start production server
-npm run lint     # ESLint checks
+npm run dev     # Start local development server
+npm run build   # Build optimized production bundle
+npm run start   # Serve production build locally
+npm run lint    # Run ESLint checks
+npm run e2e     # Run Playwright + axe-core end-to-end tests
 ```
 
-## 📁 Project Structure
+## Deployment (Vercel)
 
-```
-src/
-├── app/
-│   ├── layout.tsx          # Root layout with fonts & metadata
-│   ├── page.tsx            # Home page (imports all sections)
-│   └── globals.css         # Global styles & Tailwind directives
-├── components/
-│   ├── Navbar.tsx          # Sticky navigation (responsive)
-│   ├── SectionShell.tsx    # Reusable section wrapper with animations
-│   └── sections/
-│       ├── Hero.tsx        # Hero section with typewriter effect
-│       ├── About.tsx       # About section with contact info
-│       ├── Skills.tsx      # Technical skills (4 categories)
-│       ├── Projects.tsx    # Filterable projects (6 projects)
-│       ├── Education.tsx   # Timeline of education
-│       ├── Activities.tsx  # Hackathons & leadership roles
-│       └── Contact.tsx     # Contact & CTA section
-├── data/
-│   ├── projects.ts         # All project data (typed)
-│   └── skills.ts           # Skill categories
-└── types/
-    └── index.ts            # TypeScript interfaces
-```
+No environment variables are required to build or run this portfolio.
 
-## 🎯 Features
-
-✅ **Fully Responsive** - Mobile, tablet, and desktop optimized  
-✅ **Smooth Animations** - Framer Motion fade-up on scroll  
-✅ **Dark Theme** - Eye-friendly minimal design  
-✅ **Typewriter Effect** - Animated role cycling in hero  
-✅ **Project Filtering** - All | Non-Academic | Academic tabs  
-✅ **SEO Optimized** - Meta tags, OG cards, Twitter cards  
-✅ **TypeScript** - Full type safety across the codebase  
-✅ **Mobile Menu** - Hamburger nav for smaller screens  
-
-## 📊 Content Sections
-
-1. **Hero** - Name, location, typewriter roles, CTA buttons
-2. **About** - Academic background, contact info, profile details
-3. **Skills** - 4 categories: Languages, ML/Data, Dev Tools, Databases
-4. **Projects** - 6 projects (3 non-academic, 3 academic) with filtering
-5. **Education** - Timeline: M.Sc., XII, X with grades
-6. **Activities** - Hackathons and leadership roles
-7. **Contact** - Email, phone, location, social links
-
-## 🔧 Customization
-
-### Update Personal Data
-
-Edit these files to customize:
-
-- **Projects**: `src/data/projects.ts`
-- **Skills**: `src/data/skills.ts`
-- **Education**: `src/components/sections/Education.tsx`
-- **Activities**: `src/components/sections/Activities.tsx`
-- **About**: `src/components/sections/About.tsx`
-
-### Update Colors
-
-Edit `tailwind.config.ts` to change the color scheme:
-
-```typescript
-colors: {
-  bg: "#0a0a0f",           // Background
-  surface: "#111118",      // Card backgrounds
-  primary: "#7C6FF7",      // Purple accent
-  teal: "#2DD4A0",         // Teal accent
-  "text-primary": "#F0EFF8",
-  muted: "#888899",
-  border: "rgba(255,255,255,0.07)",
-}
-```
-
-## 📱 Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-
-## 📈 Performance
-
-- Optimized for Core Web Vitals
-- Lazy-loaded images
-- Efficient animations with Framer Motion
-- Production-ready build with Next.js 14
-
-## 🚀 Deployment
-
-Ready to deploy on:
-- **Vercel** (recommended): `vercel deploy`
-- **Netlify**: Connect GitHub repo
-- **Self-hosted**: Use `npm run build && npm run start`
-
-## 📝 License
-
-This portfolio is personal and for demonstration purposes.
-
-## 👤 Author
-
-**Vithahaselvi Haribalajhee**  
-ML & AI Developer | M.Sc. Theoretical Computer Science  
-📧 23pt40@psgtech.ac.in  
-🔗 [LinkedIn](https://linkedin.com/in/vithahaselvi) | [GitHub](https://github.com/vithaha05)
+1. Push the `main` branch to GitHub (`https://github.com/vithaha05/portfolio`).
+2. Import the repository in [Vercel](https://vercel.com/new) (Framework Preset: **Next.js**, Build Command: `npm run build`).
+3. Deploy — `robots.txt`, `sitemap.xml`, and `/opengraph-image` are generated automatically.
+4. *(Optional)* If attaching a custom domain in Vercel Project Settings → Domains, update `siteConfig.url` in `src/data/site.ts` to match your domain and redeploy.

@@ -1,13 +1,16 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { BOOT_SESSION_KEY, BootScreen } from "@/components/os/BootScreen";
 import { StartMenu } from "@/components/os/StartMenu";
 import { Taskbar } from "@/components/os/Taskbar";
 import { WindowFrame } from "@/components/os/WindowFrame";
 import { TASKBAR_HEIGHT, useDesktop } from "@/context/DesktopContext";
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
+
+type BootPhase = "checking" | "booting" | "done";
 
 export function DesktopShell() {
   const {
@@ -17,11 +20,54 @@ export function DesktopShell() {
     setStartMenuOpen,
   } = useDesktop();
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
+  const [bootPhase, setBootPhase] = useState<BootPhase>("checking");
+
+  useEffect(() => {
+    const bypassParam =
+      new URLSearchParams(window.location.search).get("boot") === "off";
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let alreadyBooted = false;
+    try {
+      alreadyBooted = window.sessionStorage.getItem(BOOT_SESSION_KEY) === "1";
+    } catch {
+      alreadyBooted = false;
+    }
+
+    if (bypassParam || reducedMotion || alreadyBooted) {
+      setBootPhase("done");
+      return;
+    }
+
+    setBootPhase("booting");
+  }, []);
+
+  const handleBootComplete = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(BOOT_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setBootPhase("done");
+  }, []);
 
   const visibleWindows = windows.filter((w) => !w.isMinimized);
 
   return (
     <div className="xp-os-root relative h-[100dvh] w-full overflow-hidden select-none">
+      {bootPhase === "checking" && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[10000] bg-[#080b10]"
+        />
+      )}
+      <AnimatePresence>
+        {bootPhase === "booting" && (
+          <BootScreen onComplete={handleBootComplete} />
+        )}
+      </AnimatePresence>
       {/* Bliss-inspired CSS Gradient Wallpaper */}
       <div
         aria-hidden="true"
@@ -93,6 +139,7 @@ export function DesktopShell() {
                 key={app.id}
                 type="button"
                 role="listitem"
+                data-app-shortcut={app.id}
                 onClick={(e) => {
                   setSelectedIconId(app.id);
                   setStartMenuOpen(false);

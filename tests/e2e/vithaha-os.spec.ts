@@ -1,10 +1,17 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { apps } from "../../src/data/apps";
 import { profile } from "../../src/data/profile";
 import { projects } from "../../src/data/projects";
+import { siteConfig } from "../../src/data/site";
 import { skillCategories } from "../../src/data/skills";
+import {
+  getShortHash,
+  TIMELINE_BRANCH_LIST,
+  timelineCommits,
+} from "../../src/data/timeline";
 
 const SCREENSHOT_DIR = path.join(process.cwd(), "tests", "e2e", "screenshots");
 
@@ -65,6 +72,26 @@ function assertCleanTelemetry(telemetry: Telemetry) {
   expect(telemetry.consoleWarnings, "Console warnings").toEqual([]);
 }
 
+async function assertNoSeriousAxeViolations(page: Page, contextLabel: string) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical"
+  );
+  expect(
+    blocking,
+    `Axe serious/critical violations on ${contextLabel}: ${JSON.stringify(
+      blocking.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        help: v.help,
+        nodes: v.nodes.map((n) => n.html),
+      })),
+      null,
+      2
+    )}`
+  ).toEqual([]);
+}
+
 async function openAppByDoubleClick(page: Page, shortTitle: string, title: string) {
   const icon = page
     .getByRole("list", { name: "Desktop shortcuts" })
@@ -87,7 +114,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const desktop = page.getByRole("main", { name: "Vithaha.OS Desktop" });
     await expect(desktop).toBeVisible();
@@ -104,13 +131,14 @@ test.describe("Vithaha.OS Desktop E2E", () => {
       path: path.join(SCREENSHOT_DIR, "01-desktop.png"),
       fullPage: true,
     });
+    await assertNoSeriousAxeViolations(page, "Desktop");
 
     const shortcuts = page
       .getByRole("list", { name: "Desktop shortcuts" })
       .getByRole("listitem");
     await expect(shortcuts).toHaveCount(apps.length);
 
-    const openAppsList = page.getByRole("list", { name: "Open applications" });
+    const openAppsNav = page.locator('nav[aria-label="Open applications"]');
 
     for (const app of apps) {
       const icon = shortcuts.filter({ hasText: app.shortTitle }).first();
@@ -118,8 +146,11 @@ test.describe("Vithaha.OS Desktop E2E", () => {
 
       const dialog = await openAppByDoubleClick(page, app.shortTitle, app.title);
       await expect(
-        openAppsList.locator(`button[title="${app.title}"]`)
+        openAppsNav.locator(`button[title="${app.title}"]`)
       ).toBeVisible();
+
+      // Verify focus moved into the opened dialog
+      await expect(dialog).toBeFocused();
 
       // Wait briefly for lazy-loaded content and entrance animation to settle before screenshot
       await expect(dialog).not.toContainText("Loading application...");
@@ -128,12 +159,18 @@ test.describe("Vithaha.OS Desktop E2E", () => {
           dialog.evaluate((el) => Number(getComputedStyle(el).opacity))
         )
         .toBe(1);
+      await assertNoSeriousAxeViolations(page, `App: ${app.id}`);
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `app-${app.id}.png`),
       });
 
       await page.getByRole("button", { name: `Close ${app.title}` }).click();
       await expect(dialog).toBeHidden();
+
+      // Verify focus returns to the desktop shortcut on close
+      await expect(
+        page.locator(`[data-app-shortcut="${app.id}"]`)
+      ).toBeFocused();
     }
 
     assertCleanTelemetry(telemetry);
@@ -144,7 +181,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const dashboardApp = apps.find((a) => a.id === "dashboard")!;
     const contactApp = apps.find((a) => a.id === "contact")!;
@@ -159,12 +196,10 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     );
 
     // Focus stacking: contact was opened last so its z-index > dashboard
-    const zDash1 = Number(
-      await dashDialog.evaluate((el) => getComputedStyle(el).zIndex)
-    );
-    const zContact1 = Number(
-      await contactDialog.evaluate((el) => getComputedStyle(el).zIndex)
-    );
+    const getZ = (el: Element) =>
+      Number(getComputedStyle(el.parentElement ?? el).zIndex);
+    const zDash1 = await dashDialog.evaluate(getZ);
+    const zContact1 = await contactDialog.evaluate(getZ);
     expect(zContact1).toBeGreaterThan(zDash1);
 
     // Move contact slightly right so both windows have exposed areas for focus stacking
@@ -180,9 +215,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     // Focus stacking: click uncovered part of dashboard to bring it forward, then click uncovered part of contact
     const dashBox = (await dashDialog.boundingBox())!;
     await page.mouse.click(dashBox.x + 12, dashBox.y + 60);
-    const zDash2 = Number(
-      await dashDialog.evaluate((el) => getComputedStyle(el).zIndex)
-    );
+    const zDash2 = await dashDialog.evaluate(getZ);
     expect(zDash2).toBeGreaterThan(zContact1);
 
     const movedContactBox = (await contactDialog.boundingBox())!;
@@ -190,9 +223,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
       movedContactBox.x + movedContactBox.width - 20,
       movedContactBox.y + 80
     );
-    const zContact2 = Number(
-      await contactDialog.evaluate((el) => getComputedStyle(el).zIndex)
-    );
+    const zContact2 = await contactDialog.evaluate(getZ);
     expect(zContact2).toBeGreaterThan(zDash2);
 
     // Drag contact window to extreme top-left and bottom-right edges; assert it stays inside viewport
@@ -249,7 +280,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     await expect(contactDialog).toBeHidden();
 
     const taskbarBtn = page
-      .getByRole("list", { name: "Open applications" })
+      .locator('nav[aria-label="Open applications"]')
       .locator(`button[title="${contactApp.title}"]`);
     await expect(taskbarBtn).toBeVisible();
     await taskbarBtn.click();
@@ -284,7 +315,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const startBtn = page.locator('button[data-start-button="true"]');
     await startBtn.click();
@@ -321,6 +352,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "02-start-menu.png"),
     });
+    await assertNoSeriousAxeViolations(page, "Start Menu");
 
     // Closes on Escape
     await page.keyboard.press("Escape");
@@ -340,7 +372,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const dashboardApp = apps.find((a) => a.id === "dashboard")!;
     const dashDialog = page.getByRole("dialog", { name: dashboardApp.title });
@@ -403,7 +435,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const projectsApp = apps.find((a) => a.id === "projects")!;
     const dialog = await openAppByDoubleClick(
@@ -487,7 +519,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     // About tabs
     const aboutApp = apps.find((a) => a.id === "about")!;
@@ -540,12 +572,12 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     assertCleanTelemetry(telemetry);
   });
 
-  test("7. Git Timeline (if built): filter chips, commit detail panel, arrow-key navigation", async ({
+  test("7. Git Timeline: newest HEAD commit, filter chips, git-show detail panel, arrow-key nav, narrow-window reflow", async ({
     page,
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     const timelineApp = apps.find((a) => a.id === "timeline")!;
     const dialog = await openAppByDoubleClick(
@@ -554,12 +586,103 @@ test.describe("Vithaha.OS Desktop E2E", () => {
       timelineApp.title
     );
 
-    const isPlaceholder = await dialog
-      .getByText("Vithaha.OS Window Ready")
-      .isVisible()
-      .catch(() => false);
+    await expect(dialog).not.toContainText("Loading application...");
 
-    test.skip(isPlaceholder, "Git Timeline app is still a placeholder until Step 4");
+    const sorted = [...timelineCommits].sort((a, b) =>
+      b.sortDate.localeCompare(a.sortDate)
+    );
+    const newest = sorted[0];
+
+    // SVG graph renders paths and nodes
+    const svgPaths = dialog.locator("svg path");
+    await expect(svgPaths.first()).toBeVisible();
+    expect(await svgPaths.count()).toBeGreaterThanOrEqual(2);
+
+    // Commit list is sorted newest -> oldest with HEAD marker on InsightsBricks AI
+    const commitRows = dialog
+      .getByRole("list", { name: "Git commit history" })
+      .getByRole("listitem");
+    await expect(commitRows).toHaveCount(sorted.length);
+    await expect(commitRows.first()).toContainText(newest.title);
+    await expect(commitRows.first()).toContainText(getShortHash(newest.id));
+    await expect(commitRows.first()).toContainText("HEAD");
+
+    // Filter chips work and show exact counts
+    const filterGroup = dialog.getByRole("group", {
+      name: "Filter timeline by branch",
+    });
+    for (const branch of TIMELINE_BRANCH_LIST) {
+      const expectedCount = sorted.filter((c) => c.branch === branch.id).length;
+      const chip = filterGroup.getByRole("button", {
+        name: new RegExp(`^${branch.label}`),
+      });
+      await expect(chip).toContainText(String(expectedCount));
+      await chip.click();
+      await expect(commitRows).toHaveCount(expectedCount);
+    }
+
+    // Reset to all
+    await filterGroup.getByRole("button", { name: /^all/ }).click();
+    await expect(commitRows).toHaveCount(sorted.length);
+
+    // Click first commit -> opens git show detail panel with green + highlights
+    await commitRows.first().click();
+    const detailPane = dialog.getByTestId("timeline-detail-pane");
+    await expect(detailPane).toBeVisible();
+    await expect(detailPane).toContainText(`git show ${getShortHash(newest.id)}`);
+    await expect(detailPane).toContainText(newest.summary);
+    for (const line of newest.details) {
+      await expect(detailPane).toContainText(`+${line}`);
+    }
+
+    // Wide layout: detail panel is beside list (detailPane.x >= listPane.x + listPane.width - 2)
+    const listPane = dialog.getByTestId("timeline-list-pane");
+    const listWideBox = (await listPane.boundingBox())!;
+    const detailWideBox = (await detailPane.boundingBox())!;
+    expect(detailWideBox.x).toBeGreaterThanOrEqual(
+      listWideBox.x + listWideBox.width - 2
+    );
+
+    // Resize narrow (< 640px) -> detail panel reflows below list
+    const resizeHandle = page.getByRole("button", {
+      name: `Resize ${timelineApp.title}`,
+    });
+    const rBox = (await resizeHandle.boundingBox())!;
+    await page.mouse.move(rBox.x + rBox.width / 2, rBox.y + rBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rBox.x - 240, rBox.y, { steps: 6 });
+    await page.mouse.up();
+
+    await expect
+      .poll(async () => {
+        const lBox = (await listPane.boundingBox())!;
+        const dBox = (await detailPane.boundingBox())!;
+        return dBox.y >= lBox.y + lBox.height - 2;
+      })
+      .toBe(true);
+
+    // Resize back wide
+    const rBox2 = (await resizeHandle.boundingBox())!;
+    await page.mouse.move(rBox2.x + rBox2.width / 2, rBox2.y + rBox2.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rBox2.x + 240, rBox2.y, { steps: 6 });
+    await page.mouse.up();
+
+    // Keyboard navigation: focus first commit, ArrowDown -> Enter selects second commit, Escape closes detail
+    await commitRows.first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(commitRows.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const secondCommit = sorted[1];
+    await expect(detailPane).toContainText(
+      `git show ${getShortHash(secondCommit.id)}`
+    );
+    await expect(detailPane).toContainText(secondCommit.summary);
+
+    await page.keyboard.press("Escape");
+    await expect(detailPane).toBeHidden();
+    await expect(dialog).toBeVisible();
 
     assertCleanTelemetry(telemetry);
   });
@@ -569,7 +692,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
 
     // Toggle to Classic View from Taskbar
     await page
@@ -582,6 +705,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     );
     await expect(page.locator("#projects")).toBeVisible();
     await expect(page.locator("#now")).toBeVisible();
+    await assertNoSeriousAxeViolations(page, "Classic View");
 
     // Reload and verify Classic View persists from localStorage
     await page.reload();
@@ -609,7 +733,7 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
-    await page.goto("/");
+    await page.goto("/?boot=off");
     await page.waitForLoadState("networkidle");
 
     // Also switch to Classic View and check fonts there
@@ -622,17 +746,212 @@ test.describe("Vithaha.OS Desktop E2E", () => {
     expect(telemetry.externalFontRequests).toEqual([]);
     assertCleanTelemetry(telemetry);
   });
-});
 
-test.describe("Vithaha.OS Mobile (390x844)", () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("11. Jarvis HUD: greeting, sample queries, OS actions, quick chips, history nav, narrow reflow", async ({
+    page,
+    baseURL,
+  }) => {
+    const telemetry = attachTelemetry(page, baseURL!);
+    await page.goto("/?boot=off");
 
-  test("9. Mobile: icons form a grid, windows open fullscreen, dragging is disabled", async ({
+    const jarvisApp = apps.find((a) => a.id === "jarvis")!;
+    const dialog = await openAppByDoubleClick(
+      page,
+      jarvisApp.shortTitle,
+      jarvisApp.title
+    );
+
+    await expect(dialog).not.toContainText("Loading application...");
+
+    const log = dialog.getByRole("log");
+    await expect(log).toContainText(profile.fullName);
+    await expect(log).toContainText(profile.experience[0].organization);
+    await expect(log).toContainText(profile.availability.label);
+
+    const statusPane = dialog.getByTestId("jarvis-status-pane");
+    const chatPane = dialog.getByTestId("jarvis-chat-pane");
+
+    for (const category of skillCategories) {
+      await expect(statusPane).toContainText(category.title);
+    }
+
+    const input = dialog.getByRole("textbox", { name: "Jarvis command input" });
+
+    // Query 1: ML stack
+    await input.fill("what's your ML stack");
+    await input.press("Enter");
+    await expect(log).toContainText(skillCategories[1].skills[0]);
+
+    // Query 2: RAG projects
+    await input.fill("RAG projects");
+    await input.press("Enter");
+    const ragProject = projects.find((p) => p.domain.includes("RAG"))!;
+    await expect(log).toContainText(ragProject.title);
+
+    // Query 3: Specific project
+    const fraudProject = projects.find((p) => p.id === "fraudulens")!;
+    await input.fill(`tell me about ${fraudProject.title}`);
+    await input.press("Enter");
+    await expect(log).toContainText(fraudProject.problem);
+
+    // Query 4: Unmatched fallback with suggestions
+    await input.fill("zzz999 unmatched query");
+    await input.press("Enter");
+    await expect(log).toContainText("No exact telemetry match");
+
+    // Quick-command chip works
+    await dialog
+      .getByRole("button", { name: "InsightsBricks AI internship" })
+      .first()
+      .click();
+    await expect(log).toContainText(profile.experience[0].role);
+
+    // Command history navigation (ArrowUp / ArrowDown)
+    await input.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(input).toHaveValue("InsightsBricks AI internship");
+    await page.keyboard.press("ArrowUp");
+    await expect(input).toHaveValue("zzz999 unmatched query");
+    await page.keyboard.press("ArrowDown");
+    await expect(input).toHaveValue("InsightsBricks AI internship");
+    await page.keyboard.press("ArrowDown");
+    await expect(input).toHaveValue("");
+
+    // Wide layout: statusPane sits to the right of chatPane
+    const chatWide = (await chatPane.boundingBox())!;
+    const statusWide = (await statusPane.boundingBox())!;
+    expect(statusWide.x).toBeGreaterThanOrEqual(
+      chatWide.x + chatWide.width - 2
+    );
+
+    // Narrow reflow (< 620px): statusPane stacks below chatPane
+    const resizeHandle = page.getByRole("button", {
+      name: `Resize ${jarvisApp.title}`,
+    });
+    const rBox = (await resizeHandle.boundingBox())!;
+    await page.mouse.move(rBox.x + rBox.width / 2, rBox.y + rBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rBox.x - 160, rBox.y, { steps: 6 });
+    await page.mouse.up();
+
+    await expect
+      .poll(async () => {
+        const cBox = (await chatPane.boundingBox())!;
+        const sBox = (await statusPane.boundingBox())!;
+        return sBox.y >= cBox.y + cBox.height - 2;
+      })
+      .toBe(true);
+
+    // OS action: "open projects" opens Projects Explorer
+    const projectsApp = apps.find((a) => a.id === "projects")!;
+    await input.fill("open projects");
+    await input.press("Enter");
+    const projectsDialog = page.getByRole("dialog", {
+      name: projectsApp.title,
+    });
+    await expect(projectsDialog).toBeVisible();
+
+    // Bring Jarvis back to front via taskbar and test "open FrauduLens"
+    await page
+      .locator('nav[aria-label="Open applications"]')
+      .locator(`button[title="${jarvisApp.title}"]`)
+      .click();
+    await input.fill(`open ${fraudProject.title}`);
+    await input.press("Enter");
+    await expect(
+      projectsDialog.getByRole("region", { name: `${fraudProject.title} details` })
+    ).toBeVisible();
+
+    assertCleanTelemetry(telemetry);
+  });
+
+  test("12. Boot sequence: shows on fresh session, Skip enters desktop, does not reappear on reload", async ({
     page,
     baseURL,
   }) => {
     const telemetry = attachTelemetry(page, baseURL!);
     await page.goto("/");
+
+    const bootScreen = page.getByRole("status", {
+      name: "Initializing Vithaha.OS",
+    });
+    await expect(bootScreen).toBeVisible();
+    await expect(bootScreen).toContainText("Initializing Vithaha.OS...");
+    await expect(bootScreen).toContainText(profile.fullName);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "05-boot-screen.png"),
+    });
+
+    await bootScreen
+      .getByRole("button", { name: "Skip boot sequence" })
+      .click();
+    await expect(bootScreen).toBeHidden();
+    await expect(
+      page.getByRole("main", { name: "Vithaha.OS Desktop" })
+    ).toBeVisible();
+
+    // Reload within the same session -> boot screen stays skipped
+    await page.reload();
+    await expect(
+      page.getByRole("main", { name: "Vithaha.OS Desktop" })
+    ).toBeVisible();
+    await expect(bootScreen).toHaveCount(0);
+
+    // Fresh session without Skip auto-completes under 3.5s
+    await page.evaluate(() => window.sessionStorage.clear());
+    await page.reload();
+    await expect(bootScreen).toBeVisible();
+    const startMs = Date.now();
+    await expect(bootScreen).toBeHidden({ timeout: 3600 });
+    expect(Date.now() - startMs).toBeLessThan(3500);
+
+    assertCleanTelemetry(telemetry);
+  });
+
+  test("13. SEO & SSR crawlability: raw HTML includes bio, projects, JSON-LD, canonical, robots & sitemap", async ({
+    request,
+  }) => {
+    const htmlRes = await request.get("/");
+    expect(htmlRes.status()).toBe(200);
+    const html = await htmlRes.text();
+
+    expect(html).toContain(profile.fullName);
+    expect(html).toContain(profile.bio);
+    for (const project of projects) {
+      expect(html).toContain(project.title);
+    }
+    expect(html).toContain('type="application/ld+json"');
+    expect(html).toContain('"@type":"Person"');
+    expect(html).toContain(`rel="canonical" href="${siteConfig.url}"`);
+
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain(`${siteConfig.url}/sitemap.xml`);
+
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    expect(await sitemapRes.text()).toContain(siteConfig.url);
+  });
+});
+
+test.describe("Vithaha.OS Mobile (390x844)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("9. Mobile: defaults to siteConfig.defaultViewMobile, OS toggle shows grid, fullscreen window, drag disabled", async ({
+    page,
+    baseURL,
+  }) => {
+    const telemetry = attachTelemetry(page, baseURL!);
+    await page.goto("/?boot=off");
+
+    if (siteConfig.defaultViewMobile === "classic") {
+      await expect(page.locator("#projects")).toBeVisible();
+      await page
+        .getByRole("button", { name: /Vithaha\.OS/ })
+        .first()
+        .tap();
+    }
 
     const desktop = page.getByRole("main", { name: "Vithaha.OS Desktop" });
     await expect(desktop).toBeVisible();

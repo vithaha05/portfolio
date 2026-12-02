@@ -22,16 +22,24 @@ const AppLoading = () =>
     "Loading application..."
   );
 
-const PlaceholderView = dynamic<AppComponentProps>(
-  () => import("@/components/apps/PlaceholderApp"),
+const BentoDashboardView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/BentoDashboardApp"),
   {
     ssr: false,
     loading: AppLoading,
   }
 );
 
-const BentoDashboardView = dynamic<AppComponentProps>(
-  () => import("@/components/apps/BentoDashboardApp"),
+const GitTimelineView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/GitTimelineApp"),
+  {
+    ssr: false,
+    loading: AppLoading,
+  }
+);
+
+const JarvisHudView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/JarvisHudApp"),
   {
     ssr: false,
     loading: AppLoading,
@@ -89,7 +97,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#2e7d32",
     defaultSize: { width: 740, height: 500 },
     minSize: { width: 380, height: 300 },
-    component: PlaceholderView,
+    component: GitTimelineView,
   },
   {
     id: "jarvis",
@@ -101,7 +109,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#0f766e",
     defaultSize: { width: 660, height: 480 },
     minSize: { width: 360, height: 300 },
-    component: PlaceholderView,
+    component: JarvisHudView,
   },
   {
     id: "projects",

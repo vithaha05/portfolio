@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { appMap, apps } from "@/data/apps";
+import { siteConfig } from "@/data/site";
 import type { WindowId, WindowPosition, WindowSize, WindowState } from "@/types";
 
 export const TASKBAR_HEIGHT = 40;
@@ -28,7 +29,7 @@ interface DesktopContextValue {
   isStartMenuOpen: boolean;
   setStartMenuOpen: (open: boolean) => void;
   toggleStartMenu: () => void;
-  openWindow: (id: WindowId) => void;
+  openWindow: (id: WindowId, initialProps?: Record<string, unknown>) => void;
   closeWindow: (id: WindowId) => void;
   focusWindow: (id: WindowId) => void;
   minimizeWindow: (id: WindowId) => void;
@@ -64,6 +65,7 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
   const zCounterRef = useRef(10);
   const cascadeIndexRef = useRef(0);
   const hasAutoOpenedRef = useRef(false);
+  const openerByWindowRef = useRef<Record<WindowId, HTMLElement | null>>({});
 
   const nextZ = useCallback(() => {
     zCounterRef.current += 1;
@@ -139,9 +141,16 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openWindow = useCallback(
-    (id: WindowId) => {
+    (id: WindowId, initialProps?: Record<string, unknown>) => {
       const app = appMap[id];
       if (!app) return;
+
+      if (typeof document !== "undefined") {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && !active.closest('[role="dialog"]')) {
+          openerByWindowRef.current[id] = active;
+        }
+      }
 
       setStartMenuOpen(false);
       const z = nextZ();
@@ -155,6 +164,7 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
               ...existing,
               isMinimized: false,
               zIndex: z,
+              ...(initialProps !== undefined ? { initialProps } : {}),
             },
           };
         }
@@ -186,6 +196,7 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
             zIndex: z,
             position: { x, y },
             size: { width, height },
+            initialProps,
           },
         };
       });
@@ -195,18 +206,22 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
 
   // Hydrate persisted view mode, viewport breakpoint, and default desktop window safely
   useEffect(() => {
-    let resolvedMode: ViewMode = "os";
+    const mq = window.matchMedia("(max-width: 767px)");
+    let resolvedMode: ViewMode = mq.matches
+      ? siteConfig.defaultViewMobile
+      : siteConfig.defaultViewDesktop;
+
     try {
       const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
       if (saved === "classic" || saved === "os") {
         resolvedMode = saved;
-        setViewModeState(saved);
       }
     } catch {
       // Ignore storage errors
     }
 
-    const mq = window.matchMedia("(max-width: 767px)");
+    setViewModeState(resolvedMode);
+
     const syncViewport = () => {
       const mobile = mq.matches;
       setIsMobile(mobile);
@@ -282,6 +297,20 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
         },
       };
     });
+
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        const storedOpener = openerByWindowRef.current[id];
+        if (storedOpener && storedOpener.isConnected) {
+          storedOpener.focus({ preventScroll: true });
+          return;
+        }
+        const shortcut = document.querySelector<HTMLElement>(
+          `[data-app-shortcut="${id}"]`
+        );
+        shortcut?.focus({ preventScroll: true });
+      });
+    }
   }, []);
 
   const focusWindow = useCallback(
