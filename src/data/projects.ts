@@ -14,6 +14,7 @@ export const projects: Project[] = [
     github: "https://github.com/vithaha05/Equity-research-generator",
     borderColor: "border-purple-500",
     accentHex: "#F59E0B",
+    featured: true,
   },
   {
     id: "fraudulens",
@@ -29,6 +30,7 @@ export const projects: Project[] = [
     github: "https://github.com/vithaha05/CreditCardFraud",
     borderColor: "border-teal-500",
     accentHex: "#F97316",
+    featured: true,
   },
   {
     id: "bizquery",
@@ -44,6 +46,7 @@ export const projects: Project[] = [
     github: "https://github.com/vithaha05/business-data-chatbot-rag",
     borderColor: "border-purple-500",
     accentHex: "#EF4444",
+    featured: true,
   },
   {
     id: "machinsight",

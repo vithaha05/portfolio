@@ -30,6 +30,38 @@ const PlaceholderView = dynamic<AppComponentProps>(
   }
 );
 
+const BentoDashboardView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/BentoDashboardApp"),
+  {
+    ssr: false,
+    loading: AppLoading,
+  }
+);
+
+const ProjectsView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/ProjectsApp"),
+  {
+    ssr: false,
+    loading: AppLoading,
+  }
+);
+
+const SkillsAndBioView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/SkillsAndBioApp"),
+  {
+    ssr: false,
+    loading: AppLoading,
+  }
+);
+
+const ContactView = dynamic<AppComponentProps>(
+  () => import("@/components/apps/ContactApp"),
+  {
+    ssr: false,
+    loading: AppLoading,
+  }
+);
+
 /**
  * Single registry for all Vithaha.OS applications.
  * Adding a new app only requires adding one entry here.
@@ -45,7 +77,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#1d64c8",
     defaultSize: { width: 780, height: 520 },
     minSize: { width: 380, height: 300 },
-    component: PlaceholderView,
+    component: BentoDashboardView,
   },
   {
     id: "timeline",
@@ -81,7 +113,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#d97706",
     defaultSize: { width: 760, height: 500 },
     minSize: { width: 380, height: 300 },
-    component: PlaceholderView,
+    component: ProjectsView,
   },
   {
     id: "about",
@@ -93,7 +125,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#6d28d9",
     defaultSize: { width: 640, height: 460 },
     minSize: { width: 360, height: 280 },
-    component: PlaceholderView,
+    component: SkillsAndBioView,
   },
   {
     id: "contact",
@@ -104,7 +136,7 @@ export const apps: AppDefinition[] = [
     iconBg: "#dc2626",
     defaultSize: { width: 500, height: 380 },
     minSize: { width: 320, height: 260 },
-    component: PlaceholderView,
+    component: ContactView,
   },
 ];
 

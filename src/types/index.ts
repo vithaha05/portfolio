@@ -15,6 +15,7 @@ export interface Project {
   github: string;
   borderColor: string;
   accentHex: string;
+  featured?: boolean;
 }
 
 export interface SkillCategory {

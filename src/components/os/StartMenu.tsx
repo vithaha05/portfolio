@@ -48,9 +48,6 @@ export function StartMenu() {
     <AnimatePresence>
       {isStartMenuOpen && (
         <motion.div
-          ref={menuRef}
-          role="menu"
-          aria-label="Start menu"
           style={{ bottom: TASKBAR_HEIGHT }}
           initial={
             prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }
@@ -58,8 +55,14 @@ export function StartMenu() {
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.14 }}
-          className="fixed left-0 z-[9990] w-[min(94vw,390px)] overflow-hidden rounded-tr-lg border-2 border-[#0046c7] bg-white shadow-[4px_-4px_24px_rgba(0,0,0,0.45)] font-xp"
+          className="fixed left-0 z-[9990] w-[min(94vw,390px)]"
         >
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label="Start menu"
+            className="overflow-hidden rounded-tr-lg border-2 border-[#0046c7] bg-white shadow-[4px_-4px_24px_rgba(0,0,0,0.45)] font-xp"
+          >
           {/* User Banner */}
           <div className="xp-titlebar-active flex items-center gap-3 border-b border-[#08318f] px-3 py-2.5">
             <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded border-2 border-white/85 shadow">
@@ -72,10 +75,10 @@ export function StartMenu() {
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
+              <p className="text-sm font-bold leading-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
                 {profile.fullName}
               </p>
-              <p className="truncate text-[11px] text-[#dbeafe]">
+              <p className="mt-0.5 text-[11px] leading-snug text-[#dbeafe]">
                 {profile.availability.shortLabel} · Vithaha.OS
               </p>
             </div>
@@ -184,6 +187,7 @@ export function StartMenu() {
           <div className="flex items-center justify-between border-t border-[#1e40af] bg-gradient-to-b from-[#3c83ea] to-[#1f56c5] px-3 py-1.5 text-[11px] text-white">
             <span className="truncate font-semibold">{profile.location}</span>
             <span className="opacity-85">vithaha.os</span>
+          </div>
           </div>
         </motion.div>
       )}

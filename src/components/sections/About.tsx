@@ -58,6 +58,7 @@ export function About() {
               src={profile.avatar}
               alt={profile.fullName}
               fill
+              sizes="256px"
               quality={100}
               className="rounded-full object-cover object-center border-2 border-amber-400/30"
               priority
