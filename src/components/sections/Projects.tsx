@@ -12,27 +12,6 @@ type Filter = "All" | ProjectCategory;
 
 const filters: Filter[] = ["All", "Non-Academic", "Academic"];
 
-const borderColors: Record<string, string> = {
-  stockiq: "#F59E0B",
-  fraudulens: "#F97316",
-  bizquery: "#EF4444",
-  machinsight: "#3B82F6",
-  mindguard: "#EC4899",
-  retailflow: "#22c55e",
-};
-
-const problems: Record<string, string> = {
-  stockiq: "Manual equity research is slow, unstructured, and hard to scale.",
-  fraudulens:
-    "Transaction fraud hides in network-level patterns that row-level ML misses.",
-  bizquery: "Enterprise documents are siloed, unstructured, and impossible to query.",
-  machinsight: "Industrial equipment failures are costly, sudden, and preventable.",
-  mindguard:
-    "Mental health risk screening lacks accessible, explainable tooling.",
-  retailflow:
-    "Raw retail data is messy, inconsistent, and analytics-unready.",
-};
-
 export function Projects() {
   const [activeFilter, setActiveFilter] = useState<Filter>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -76,7 +55,7 @@ export function Projects() {
 
         <motion.div layout className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredProjects.map((project) => {
-            const borderColor = borderColors[project.id] || "#F59E0B";
+            const borderColor = project.accentHex || "#F59E0B";
 
             return (
               <motion.div
@@ -116,8 +95,7 @@ export function Projects() {
                     The Problem
                   </p>
                   <p className="mt-1 font-lora text-sm leading-6 text-muted">
-                    {problems[project.id as keyof typeof problems] ||
-                      "Building innovative solutions."}
+                    {project.problem || "Building innovative solutions."}
                   </p>
                 </div>
 

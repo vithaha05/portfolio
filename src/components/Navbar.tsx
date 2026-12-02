@@ -2,6 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { profile } from "@/data/profile";
 
 const links = [
   { href: "#home", label: "Home" },
@@ -50,10 +51,10 @@ export function Navbar() {
         <a
           href="#home"
           className="group flex items-center gap-2"
-          aria-label="Vithahaselvi Haribalajhee home"
+          aria-label={`${profile.fullName} home`}
         >
           <span className="grid h-10 w-10 place-items-center border border-accent/30 bg-surface font-code text-sm font-semibold text-text transition group-hover:border-accent group-hover:bg-surface2">
-            VH
+            {profile.monogram}
           </span>
           <span className="hidden font-code text-xs uppercase tracking-[0.24em] text-muted sm:inline">
             Portfolio

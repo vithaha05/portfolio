@@ -2,6 +2,29 @@
 
 import { motion } from "framer-motion";
 import { SectionShell } from "@/components/SectionShell";
+import { profile } from "@/data/profile";
+import type { NowItem } from "@/types";
+
+const toneStyles: Record<
+  NowItem["tone"],
+  { border: string; dot: string; label: string }
+> = {
+  amber: {
+    border: "border-accent/20",
+    dot: "bg-accent",
+    label: "text-accent",
+  },
+  green: {
+    border: "border-green-500/30",
+    dot: "bg-green-500",
+    label: "text-green-500",
+  },
+  orange: {
+    border: "border-accent2/30",
+    dot: "bg-accent2",
+    label: "text-accent2",
+  },
+};
 
 export function Now() {
   const containerVariants = {
@@ -33,38 +56,30 @@ export function Now() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
       >
-        {/* Building */}
-        <motion.div variants={itemVariants} className="flex gap-4 border border-accent/20 bg-surface p-6">
-          <div className="mt-1 h-3 w-3 rounded-full bg-accent flex-shrink-0" />
-          <div>
-            <p className="font-code text-xs uppercase tracking-[0.15em] text-accent">Building</p>
-            <p className="mt-2 font-lora text-text">
-              finreason — financial reasoning pipeline for institutional research
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Open to internship */}
-        <motion.div variants={itemVariants} className="flex gap-4 border border-green-500/30 bg-surface p-6">
-          <div className="mt-1 h-3 w-3 rounded-full bg-green-500 flex-shrink-0 animate-pulse" />
-          <div>
-            <p className="font-code text-xs uppercase tracking-[0.15em] text-green-500">Open</p>
-            <p className="mt-2 font-lora text-text">
-              ML/AI/Data internships · May–Dec 2026
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Location */}
-        <motion.div variants={itemVariants} className="flex gap-4 border border-accent2/30 bg-surface p-6">
-          <div className="mt-1 h-3 w-3 rounded-full bg-accent2 flex-shrink-0" />
-          <div>
-            <p className="font-code text-xs uppercase tracking-[0.15em] text-accent2">Based</p>
-            <p className="mt-2 font-lora text-text">
-              Coimbatore, India
-            </p>
-          </div>
-        </motion.div>
+        {profile.now.map((item) => {
+          const styles = toneStyles[item.tone];
+          return (
+            <motion.div
+              key={item.id}
+              variants={itemVariants}
+              className={`flex gap-4 border ${styles.border} bg-surface p-6`}
+            >
+              <div
+                className={`mt-1 h-3 w-3 rounded-full ${styles.dot} flex-shrink-0 ${
+                  item.pulse ? "animate-pulse" : ""
+                }`}
+              />
+              <div>
+                <p
+                  className={`font-code text-xs uppercase tracking-[0.15em] ${styles.label}`}
+                >
+                  {item.label}
+                </p>
+                <p className="mt-2 font-lora text-text">{item.text}</p>
+              </div>
+            </motion.div>
+          );
+        })}
       </motion.div>
     </SectionShell>
   );

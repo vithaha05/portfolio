@@ -3,8 +3,10 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { SectionShell } from "@/components/SectionShell";
+import { profile } from "@/data/profile";
 
 export function About() {
+  const primaryEducation = profile.education[0];
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -53,8 +55,8 @@ export function About() {
             <div className="absolute inset-0 rounded-full bg-amber-400/10 blur-xl scale-125" />
             {/* The actual photo */}
             <Image
-              src="/images/avatar.jpeg"
-              alt="Vithahaselvi Haribalajhee"
+              src={profile.avatar}
+              alt={profile.fullName}
               fill
               quality={100}
               className="rounded-full object-cover object-center border-2 border-amber-400/30"
@@ -63,15 +65,12 @@ export function About() {
           </div>
 
           {/* Name & Role */}
-          <h3 className="font-space-grotesk text-3xl font-bold text-text">Vithahaselvi</h3>
-          <p className="font-lora italic text-muted">ML & AI Developer · Data Scientist</p>
+          <h3 className="font-space-grotesk text-3xl font-bold text-text">{profile.firstName}</h3>
+          <p className="font-lora italic text-muted">{profile.subtitle}</p>
 
           {/* Bio */}
           <p className="mt-6 max-w-sm font-lora text-lg leading-7 text-muted">
-            I&apos;m Vithahaselvi — a third-year M.Sc. student at PSG College of Technology, Coimbatore.
-            I love building things that sit at the intersection of math, data, and real-world impact —
-            from fraud detection pipelines to AI-powered document search. When I&apos;m not coding, I&apos;m probably
-            in a hackathon or buried in a paper about something that&apos;ll take me three days to fully understand.
+            {profile.bio}
           </p>
         </motion.div>
 
@@ -79,13 +78,9 @@ export function About() {
         <motion.div variants={rightVariants} className="flex flex-col gap-6">
           {/* Stats Grid */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {[
-              { number: "6", label: "Projects Built" },
-              { number: "3", label: "Hackathons" },
-              { number: "2263+", label: "Records Processed" },
-            ].map((stat) => (
+            {profile.stats.map((stat) => (
               <motion.div
-                key={stat.label}
+                key={stat.id}
                 className="border-l-4 border-accent bg-surface p-5"
                 whileHover={{ y: -4 }}
               >
@@ -102,32 +97,32 @@ export function About() {
           >
             <p className="font-code text-xs uppercase tracking-[0.15em] text-accent">Education</p>
             <p className="mt-3 font-space-grotesk font-semibold text-text">
-              Integrated M.Sc. Theoretical Computer Science
+              {primaryEducation.degree}
             </p>
-            <p className="mt-1 font-lora text-muted">PSG College of Technology, Coimbatore</p>
+            <p className="mt-1 font-lora text-muted">{primaryEducation.institution}</p>
             <div className="mt-3 flex items-center justify-between border-t border-accent/20 pt-3">
-              <span className="font-code text-xs text-muted">2023–Present</span>
-              <span className="font-code font-semibold text-accent">7.47 CGPA</span>
+              <span className="font-code text-xs text-muted">{primaryEducation.year}</span>
+              <span className="font-code font-semibold text-accent">{primaryEducation.grade}</span>
             </div>
           </motion.div>
 
           {/* Contact Info */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <motion.a
-              href="mailto:23pt40@psgtech.ac.in"
+              href={`mailto:${profile.contact.email}`}
               className="border border-accent/30 bg-surface p-4 transition hover:border-accent hover:bg-surface2"
               whileHover={{ y: -2 }}
             >
               <p className="font-code text-xs uppercase tracking-[0.1em] text-muted">Email</p>
-              <p className="mt-1 font-lora text-text">23pt40@psgtech.ac.in</p>
+              <p className="mt-1 font-lora text-text">{profile.contact.email}</p>
             </motion.a>
             <motion.a
-              href="tel:+919952146753"
+              href={profile.contact.phoneHref}
               className="border border-accent/30 bg-surface p-4 transition hover:border-accent hover:bg-surface2"
               whileHover={{ y: -2 }}
             >
               <p className="font-code text-xs uppercase tracking-[0.1em] text-muted">Phone</p>
-              <p className="mt-1 font-lora text-text">+91 99521 46753</p>
+              <p className="mt-1 font-lora text-text">{profile.contact.phone}</p>
             </motion.a>
           </div>
         </motion.div>

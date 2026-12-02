@@ -2,31 +2,7 @@
 
 import { motion } from "framer-motion";
 import { SectionShell } from "@/components/SectionShell";
-import type { EducationItem } from "@/types";
-
-const education: EducationItem[] = [
-  {
-    degree: "Integrated M.Sc. Theoretical Computer Science",
-    institution: "PSG College of Technology, Coimbatore",
-    year: "2023-Present",
-    grade: "7.47 CGPA",
-    initials: "PSG",
-  },
-  {
-    degree: "XII AISSCE CBSE",
-    institution: "Saratha International Senior Secondary School, Gobichettypalayam",
-    year: "2023",
-    grade: "90.20%",
-    initials: "SIS",
-  },
-  {
-    degree: "X AISSE CBSE",
-    institution: "Subbiah Central School, Tiruppur",
-    year: "2021",
-    grade: "96.20%",
-    initials: "SCS",
-  },
-];
+import { profile } from "@/data/profile";
 
 export function Education() {
   const containerVariants = {
@@ -58,7 +34,7 @@ export function Education() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
       >
-        {education.map((item) => (
+        {profile.education.map((item) => (
           <motion.div
             key={item.degree}
             variants={itemVariants}
@@ -81,8 +57,7 @@ export function Education() {
                 {/* Initials badge */}
                 <div className="mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-accent bg-bg">
                   <span className="font-code text-xs font-bold text-accent">
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {(item as any).initials}
+                    {item.initials}
                   </span>
                 </div>
               </div>

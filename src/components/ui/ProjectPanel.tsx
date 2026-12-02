@@ -9,18 +9,6 @@ interface ProjectPanelProps {
   onClose: () => void;
 }
 
-const problems: Record<string, string> = {
-  stockiq: "Manual equity research is slow, unstructured, and hard to scale.",
-  fraudulens:
-    "Transaction fraud hides in network-level patterns that row-level ML misses.",
-  bizquery: "Enterprise documents are siloed, unstructured, and impossible to query.",
-  machinsight: "Industrial equipment failures are costly, sudden, and preventable.",
-  mindguard:
-    "Mental health risk screening lacks accessible, explainable tooling.",
-  retailflow:
-    "Raw retail data is messy, inconsistent, and analytics-unready.",
-};
-
 export function ProjectPanel({ project, onClose }: ProjectPanelProps) {
   if (!project) return null;
 
@@ -79,8 +67,7 @@ export function ProjectPanel({ project, onClose }: ProjectPanelProps) {
                   The Problem
                 </p>
                 <p className="font-lora text-muted leading-7">
-                  {problems[project.id as keyof typeof problems] ||
-                    "Building innovative solutions."}
+                  {project.problem || "Building innovative solutions."}
                 </p>
               </div>
 

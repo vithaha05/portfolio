@@ -3,8 +3,9 @@
 import { motion } from "framer-motion";
 import { ArrowDown, GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
+import { profile } from "@/data/profile";
 
-const roles = ["ML Developer", "AI Enthusiast", "Data Analyst", "Problem Solver"];
+const roles = profile.roles;
 
 export function Hero() {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -84,16 +85,16 @@ export function Hero() {
             <span className="relative h-2 w-2 rounded-full bg-accent">
               <span className="absolute inset-0 animate-pulse rounded-full bg-accent" />
             </span>
-            Coimbatore, India
+            {profile.location}
           </motion.div>
 
           {/* Main heading */}
           <motion.h1 variants={itemVariants} className="max-w-5xl leading-tight text-text sm:text-6xl lg:text-7xl">
             <span className="block font-space-grotesk text-5xl font-bold sm:text-6xl lg:text-7xl">
-              Vithahaselvi
+              {profile.firstName}
             </span>
             <span className="block bg-gradient-to-r from-accent via-accent2 to-accent3 bg-clip-text font-space-grotesk text-5xl font-bold text-transparent sm:text-6xl lg:text-7xl">
-              Haribalajhee
+              {profile.lastName}
             </span>
           </motion.h1>
 
@@ -108,7 +109,7 @@ export function Hero() {
             variants={itemVariants}
             className="mt-4 font-lora text-lg italic text-muted sm:text-xl"
           >
-            Turning equations into impact, one pipeline at a time.
+            {profile.motto}
           </motion.p>
 
           {/* Main description */}
@@ -116,9 +117,7 @@ export function Hero() {
             variants={itemVariants}
             className="mt-6 max-w-3xl font-lora text-lg leading-8 text-muted sm:text-xl"
           >
-            Third-year M.Sc. student at PSG College of Technology building ML pipelines, RAG systems,
-            and data solutions. Seeking an internship from May–Dec 2026 in machine learning, data analytics,
-            and AI systems.
+            {profile.heroSummary}
           </motion.p>
 
           {/* CTA Buttons */}
@@ -131,7 +130,7 @@ export function Hero() {
               <ArrowDown size={16} className="transition group-hover:translate-y-0.5" />
             </a>
             <a
-              href="https://github.com/vithaha05"
+              href={profile.contact.github}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 border border-accent/30 bg-surface px-6 py-3 font-code text-sm font-semibold text-text transition hover:border-accent hover:bg-surface2"
@@ -147,7 +146,7 @@ export function Hero() {
               <span className="absolute inset-0 animate-pulse rounded-full bg-green-500" />
             </span>
             <span className="font-code text-xs uppercase tracking-[0.15em] text-muted">
-              Open to internship · May–Dec 2026
+              {profile.availability.label}
             </span>
           </motion.div>
         </motion.div>
